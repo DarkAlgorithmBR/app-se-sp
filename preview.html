@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <title>Preview — Mapas Visuais SEE-SP</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font: inherit; cursor: pointer; border: none; background: none; }
+      .hidden { display: none !important; }
+
+      /* Header */
+      .header {
+        position: sticky; top: 0; z-index: 30;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+      .container { max-width: 1024px; margin: 0 auto; padding: 14px 16px; }
+      .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .brand-left { display: flex; align-items: center; gap: 10px; }
+      .logo {
+        width: 40px; height: 40px; border-radius: 12px;
+        background: var(--primary); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px; font-weight: 700; flex-shrink: 0;
+      }
+      .title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+      .subtitle { font-size: 12px; color: var(--muted); margin-top: 1px; }
+      .counter-pill {
+        background: #f1f5f9; color: #334155;
+        padding: 5px 12px; border-radius: 999px;
+        font-size: 12px; font-weight: 600; white-space: nowrap;
+      }
+
+      /* Search */
+      .search-wrap { position: relative; margin-top: 12px; }
+      .search-icon {
+        position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+        color: #94a3b8; pointer-events: none; font-size: 14px;
+      }
+      .search-input {
+        width: 100%; height: 44px; border-radius: 12px;
+        border: 1px solid var(--border); background: #f8fafc;
+        padding: 0 40px 0 38px; font-size: 14px; color: var(--text); outline: none;
+      }
+      .search-input:focus {
+        border-color: var(--primary); background: #fff;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+      .clear-btn {
+        position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+        width: 28px; height: 28px; border-radius: 8px; color: #64748b;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .clear-btn:hover { background: #e2e8f0; }
+
+      /* Pills */
+      .scroll-row {
+        display: flex; align-items: center; gap: 8px;
+        overflow-x: auto; margin-top: 10px; padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .scroll-row::-webkit-scrollbar { display: none; }
+      .quick-label { font-size: 11px; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+      .quick-chip {
+        background: #f1f5f9; color: #334155; padding: 5px 10px;
+        border-radius: 8px; font-size: 12px; font-weight: 500; white-space: nowrap;
+      }
+      .quick-chip:hover { background: #eef2ff; color: var(--primary); }
+      .cat-pill {
+        background: #f1f5f9; color: #475569; padding: 7px 14px;
+        border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+      }
+      .cat-pill.active { background: #0f172a; color: #fff; }
+      .cat-pill.fav-active { background: #f59e0b; color: #fff; }
+
+      /* Main Grid */
+      .main { max-width: 1024px; margin: 0 auto; padding: 18px 16px 40px; }
+      .results-bar {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 12px; color: var(--muted); margin-bottom: 12px;
+      }
+      .grid {
+        display: grid; grid-template-columns: 1fr; gap: 14px;
+      }
+      @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+      .card {
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 16px; padding: 16px;
+        display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      .card.soon { background: #f8fafc; opacity: 0.85; }
+      .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+      .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .num-badge {
+        background: #0f172a; color: #fff; font-size: 11px; font-weight: 700;
+        padding: 4px 8px; border-radius: 8px;
+      }
+      .cat-badge {
+        background: #eef2ff; color: #4338ca; font-size: 11px; font-weight: 600;
+        padding: 4px 10px; border-radius: 8px;
+      }
+      .fav-btn {
+        width: 32px; height: 32px; border-radius: 8px; font-size: 16px; color: #94a3b8;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .fav-btn.active { background: #fef3c7; color: #d97706; }
+      .card-title { font-size: 15px; font-weight: 700; line-height: 1.35; }
+      .card-desc { font-size: 12px; color: #475569; line-height: 1.5; margin-top: 6px; }
+      .topic-hit {
+        margin-top: 12px; border-radius: 12px; padding: 9px 12px;
+        background: #ecfdf5; border: 1px solid #a7f3d0;
+      }
+      .topic-hit-top { display: flex; justify-content: space-between; align-items: center; }
+      .topic-hit-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #047857; }
+      .page-badge {
+        background: #059669; color: #fff; font-size: 11px; font-weight: 700;
+        padding: 2px 8px; border-radius: 6px;
+      }
+      .topic-hit-title { font-size: 12px; font-weight: 600; color: #064e3b; margin-top: 3px; }
+      .card-footer {
+        margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .pages-count { font-size: 12px; color: var(--muted); font-weight: 500; }
+      .open-btn {
+        background: var(--primary); color: #fff; font-size: 12px; font-weight: 600;
+        padding: 8px 14px; border-radius: 10px;
+      }
+      .open-btn:hover { background: var(--primary-hover); }
+      .soon-badge {
+        background: #e2e8f0; color: #475569; font-size: 12px; font-weight: 600;
+        padding: 6px 12px; border-radius: 10px;
+      }
+
+      /* Modal */
+      .modal {
+        position: fixed; inset: 0; z-index: 50;
+        background: #020617; color: #fff;
+        display: flex; flex-direction: column;
+      }
+      .modal-header {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      }
+      .icon-btn {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: #1e293b; color: #e2e8f0; font-size: 18px;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      }
+      .modal-meta { flex: 1; min-width: 0; }
+      .modal-cat { font-size: 11px; color: #818cf8; text-transform: uppercase; font-weight: 600; }
+      .modal-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topics-btn {
+        background: #1e293b; color: #e2e8f0; padding: 9px 12px;
+        border-radius: 10px; font-size: 12px; font-weight: 600;
+      }
+      .pdf-link {
+        background: var(--primary); color: #fff; padding: 9px 12px;
+        border-radius: 10px; font-size: 12px; font-weight: 600; text-decoration: none;
+      }
+      .topics-drawer {
+        background: #0f172a; border-bottom: 1px solid #1e293b; padding: 12px;
+      }
+      .topics-list { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+      .topic-item {
+        display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        background: #1e293b; color: #e2e8f0; padding: 9px 12px;
+        border-radius: 10px; font-size: 12px; text-align: left;
+      }
+      .topic-item.active { background: rgba(79, 70, 229, 0.3); color: #c7d2fe; }
+      .modal-body {
+        flex: 1; overflow: auto; padding: 16px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .page-card {
+        width: 100%; max-width: 440px; background: #fff; color: #0f172a;
+        border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      }
+      .page-card-top {
+        display: flex; justify-content: space-between; align-items: center;
+        padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;
+      }
+      .page-card-title { font-size: 18px; font-weight: 800; margin-top: 16px; line-height: 1.3; }
+      .page-card-desc { font-size: 13px; color: #475569; margin-top: 8px; line-height: 1.5; }
+      .info-box {
+        margin-top: 18px; background: #eef2ff; border: 1px solid #c7d2fe;
+        border-radius: 12px; padding: 12px; font-size: 12px; color: #312e81; line-height: 1.5;
+      }
+      .modal-footer {
+        background: #0f172a; border-top: 1px solid #1e293b; padding: 10px 12px;
+        display: flex; justify-content: center; align-items: center; gap: 12px;
+      }
+      .page-indicator {
+        background: #1e293b; padding: 8px 16px; border-radius: 10px;
+        font-size: 12px; font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="brand-row">
+          <div class="brand-left">
+            <div class="logo">📘</div>
+            <div>
+              <h1 class="title">Mapas Visuais SEE-SP</h1>
+              <p class="subtitle">Pesquise o assunto e abra direto na página certa</p>
+            </div>
+          </div>
+          <span class="counter-pill">3/70 prontos</span>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            id="searchInput"
+            type="search"
+            class="search-input"
+            placeholder="Buscar tópico, lei, artigo ou autor (ex: Art. 208, BNCC)..."
+          />
+          <button id="clearBtn" type="button" class="clear-btn hidden">✕</button>
+        </div>
+
+        <div id="quickSuggestions" class="scroll-row"></div>
+        <div id="categoryBar" class="scroll-row"></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="results-bar">
+        <span id="resultsCount"></span>
+        <button id="resetFilterBtn" type="button" class="hidden" style="color:#4f46e5;font-weight:600;">
+          Limpar filtro
+        </button>
+      </div>
+      <div id="cardsGrid" class="grid"></div>
+    </main>
+
+    <div id="viewerModal" class="modal hidden">
+      <header class="modal-header">
+        <button id="closeModalBtn" type="button" class="icon-btn">←</button>
+        <div class="modal-meta">
+          <div id="modalCategory" class="modal-cat"></div>
+          <div id="modalTitle" class="modal-title"></div>
+        </div>
+        <button id="toggleTopicsBtn" type="button" class="topics-btn">☰ Tópicos</button>
+        <a id="openPdfLink" href="#" target="_blank" class="pdf-link">Abrir PDF</a>
+      </header>
+
+      <div id="topicsDrawer" class="topics-drawer hidden">
+        <div id="topicsList" class="topics-list"></div>
+      </div>
+
+      <div class="modal-body">
+        <div class="page-card">
+          <div class="page-card-top">
+            <span id="previewBadge" class="cat-badge"></span>
+            <span id="previewPageTag" class="num-badge"></span>
+          </div>
+          <h3 id="previewTopicTitle" class="page-card-title"></h3>
+          <p id="previewTopicDesc" class="page-card-desc"></p>
+          <div class="info-box">
+            <strong>Modo Preview Local:</strong> Para ver o PDF renderizado dentro desta tela (sem precisar abrir outra aba), rode <code>npm.cmd run dev</code> no terminal.
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button id="prevPageBtn" type="button" class="icon-btn">‹</button>
+        <span id="pageIndicator" class="page-indicator"></span>
+        <button id="nextPageBtn" type="button" class="icon-btn">›</button>
+      </footer>
+    </div>
+
+    <script>
+      const CATEGORIES = [
+        'Todos',
+        'Legislação Educacional',
+        'Conhecimentos Pedagógicos',
+        'Currículo Paulista',
+        'Gestão & Políticas Públicas',
+      ];
+      const QUICK = ['LDB', 'Art. 208', 'BNCC', 'Avaliação', 'AEE', 'Socioemocional'];
+
+      const MAPS = [
+        {
+          id: 'mapa-01', number: 1,
+          title: 'LDB — Lei de Diretrizes e Bases (9.394/96)',
+          category: 'Legislação Educacional',
+          pdfUrl: './public/pdfs/mapa-01-ldb.pdf',
+          totalPages: 3,
+          description: 'Estrutura completa da LDB: princípios, níveis e modalidades de ensino, incumbências e carga horária.',
+          tags: ['LDB', '9394', 'Educação Básica', 'Docentes'],
+          status: 'ready',
+          topics: [
+            { title: 'Princípios e Fins da Educação Nacional (Art. 2º e 3º)', page: 1, keywords: ['art 2', 'art 3', 'principios', 'gestao democratica'] },
+            { title: 'Organização da Educação Básica e Carga Horária (Art. 24)', page: 2, keywords: ['800 horas', '200 dias', 'frequencia', '75%'] },
+            { title: 'Incumbências dos Docentes e Estabelecimentos (Art. 12 e 13)', page: 3, keywords: ['professor', 'plano de ensino', 'recuperacao'] },
+          ],
+        },
+        {
+          id: 'mapa-02', number: 2,
+          title: 'Constituição Federal — Da Educação (Art. 205 a 214)',
+          category: 'Legislação Educacional',
+          pdfUrl: './public/pdfs/mapa-02-cf88-educacao.pdf',
+          totalPages: 3,
+          description: 'Direito à educação, dever do Estado e da família, gratuidade, piso salarial e vinculação de recursos.',
+          tags: ['CF88', 'Constituição', 'Art 205', 'Art 206', 'Art 208', 'PNE'],
+          status: 'ready',
+          topics: [
+            { title: 'Educação como Direito de Todos e Princípios (Art. 205 e 206)', page: 1, keywords: ['art 205', 'art 206', 'piso salarial'] },
+            { title: 'Dever do Estado e Obrigatoriedade 4 a 17 anos (Art. 208)', page: 2, keywords: ['art 208', '4 a 17 anos', 'aee', 'creche'] },
+            { title: 'Financiamento, FUNDEB e Plano Nacional de Educação (Art. 212 e 214)', page: 3, keywords: ['25%', '18%', 'fundeb', 'pne'] },
+          ],
+        },
+        {
+          id: 'mapa-03', number: 3,
+          title: 'Currículo Paulista & BNCC na Prática',
+          category: 'Currículo Paulista',
+          pdfUrl: './public/pdfs/mapa-03-curriculo-paulista.pdf',
+          totalPages: 3,
+          description: 'Competências gerais, educação integral, competências socioemocionais e itinerários formativos em SP.',
+          tags: ['Currículo Paulista', 'BNCC', 'Competências', 'SEE-SP', 'Socioemocional'],
+          status: 'ready',
+          topics: [
+            { title: '10 Competências Gerais da BNCC e Educação Integral', page: 1, keywords: ['competencias gerais', 'educacao integral'] },
+            { title: 'Competências Socioemocionais no Currículo Paulista', page: 2, keywords: ['socioemocional', 'empatia', 'autogestao'] },
+            { title: 'Avaliação Formativa e Metodologias Ativas em Sala', page: 3, keywords: ['avaliacao formativa', 'metodologias ativas'] },
+          ],
+        },
+        {
+          id: 'mapa-04', number: 4,
+          title: 'ECA — Estatuto da Criança e do Adolescente na Escola',
+          category: 'Legislação Educacional',
+          pdfUrl: './public/pdfs/mapa-04-eca.pdf',
+          totalPages: 2,
+          description: 'Direito à educação no ECA, notificação ao Conselho Tutelar e proteção integral.',
+          tags: ['ECA', 'Lei 8069', 'Conselho Tutelar'],
+          status: 'coming_soon',
+          topics: [{ title: 'Direito à Educação e Deveres da Escola (Art. 53 a 59)', page: 1, keywords: ['art 53', 'conselho tutelar'] }],
+        },
+        {
+          id: 'mapa-05', number: 5,
+          title: 'Avaliação da Aprendizagem: Diagnóstica, Formativa e Somativa',
+          category: 'Conhecimentos Pedagógicos',
+          pdfUrl: './public/pdfs/mapa-05-avaliacao.pdf',
+          totalPages: 2,
+          description: 'Luckesi, Hoffmann e Perrenoud: concepções de avaliação mediadora, classificatória e emancipatória.',
+          tags: ['Avaliação', 'Luckesi', 'Hoffmann', 'Perrenoud'],
+          status: 'coming_soon',
+          topics: [{ title: 'Tipos de Avaliação e Funções Pedagógicas', page: 1, keywords: ['diagnostica', 'formativa', 'somativa'] }],
+        },
+        {
+          id: 'mapa-06', number: 6,
+          title: 'Educação Especial, Inclusiva e AEE (LBI 13.146/15)',
+          category: 'Gestão & Políticas Públicas',
+          pdfUrl: './public/pdfs/mapa-06-inclusao.pdf',
+          totalPages: 2,
+          description: 'Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva, DUA e Plano de AEE.',
+          tags: ['Inclusão', 'AEE', 'LBI', 'DUA'],
+          status: 'coming_soon',
+          topics: [{ title: 'Atendimento Educacional Especializado (AEE)', page: 2, keywords: ['aee', 'sala de recursos'] }],
+        },
+      ];
+
+      let query = '';
+      let selectedCategory = 'Todos';
+      let onlyFavorites = false;
+      let favorites = JSON.parse(localStorage.getItem('see-sp-mapas-favoritos') || '[]');
+      let activeMap = null;
+      let currentPage = 1;
+
+      const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+      function search() {
+        const byCat = selectedCategory === 'Todos' ? MAPS : MAPS.filter((m) => m.category === selectedCategory);
+        const q = norm(query);
+        let res = [];
+        if (!q) {
+          res = byCat.map((map) => ({ map, targetPage: 1, matchedTopic: null, score: 0 }));
+        } else {
+          const tokens = q.split(/\s+/).filter(Boolean);
+          for (const map of byCat) {
+            const base = norm([map.title, map.category, map.description, ...map.tags].join(' '));
+            let topicHit = false;
+            for (const topic of map.topics) {
+              const tText = norm([topic.title, ...(topic.keywords || [])].join(' '));
+              if (tokens.every((tk) => (tText + ' ' + base).includes(tk))) {
+                topicHit = true;
+                res.push({ map, targetPage: topic.page, matchedTopic: topic, score: tokens.every((tk) => tText.includes(tk)) ? 100 : 60 });
+              }
+            }
+            if (!topicHit && tokens.every((tk) => base.includes(tk))) {
+              res.push({ map, targetPage: 1, matchedTopic: null, score: 40 });
+            }
+          }
+          res.sort((a, b) => b.score - a.score || a.map.number - b.map.number);
+        }
+        return onlyFavorites ? res.filter((r) => favorites.includes(r.map.id)) : res;
+      }
+
+      function render() {
+        const qsEl = document.getElementById('quickSuggestions');
+        qsEl.classList.toggle('hidden', !!query);
+        qsEl.innerHTML = '<span class="quick-label">✨ Buscas rápidas:</span>' +
+          QUICK.map((term) => `<button onclick="setQuery('${term}')" class="quick-chip">${term}</button>`).join('');
+
+        const catEl = document.getElementById('categoryBar');
+        catEl.innerHTML = `<button onclick="toggleFavFilter()" class="cat-pill ${onlyFavorites ? 'fav-active' : ''}">★ Favoritos (${favorites.length})</button>` +
+          CATEGORIES.map((c) => `<button onclick="setCategory('${c}')" class="cat-pill ${selectedCategory === c ? 'active' : ''}">${c}</button>`).join('');
+
+        const results = search();
+        document.getElementById('resultsCount').textContent = query ? `${results.length} resultado(s) encontrado(s)` : `Exibindo ${results.length} mapas`;
+        document.getElementById('clearBtn').classList.toggle('hidden', !query);
+        document.getElementById('resetFilterBtn').classList.toggle('hidden', !query);
+
+        const grid = document.getElementById('cardsGrid');
+        if (!results.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;padding:40px;text-align:center;font-size:14px;color:#475569;">Nenhum resultado para "<b>${query}</b>".</div>`;
+          return;
+        }
+
+        grid.innerHTML = results.map(({ map, targetPage, matchedTopic }) => {
+          const isFav = favorites.includes(map.id);
+          const ready = map.status === 'ready';
+          return `
+            <article class="card ${ready ? '' : 'soon'}">
+              <div>
+                <div class="card-top">
+                  <div class="badges">
+                    <span class="num-badge">#${String(map.number).padStart(2, '0')}</span>
+                    <span class="cat-badge">${map.category}</span>
+                  </div>
+                  <button onclick="toggleFav('${map.id}')" class="fav-btn ${isFav ? 'active' : ''}">${isFav ? '★' : '☆'}</button>
+                </div>
+                <h3 class="card-title">${map.title}</h3>
+                <p class="card-desc">${map.description}</p>
+                ${matchedTopic ? `
+                  <div class="topic-hit">
+                    <div class="topic-hit-top">
+                      <span class="topic-hit-label">Tópico encontrado</span>
+                      <span class="page-badge">Pág. ${targetPage}</span>
+                    </div>
+                    <p class="topic-hit-title">${matchedTopic.title}</p>
+                  </div>` : ''}
+              </div>
+              <div class="card-footer">
+                <span class="pages-count">📄 ${map.totalPages} páginas</span>
+                ${ready
+                  ? `<button onclick="openViewer('${map.id}', ${targetPage})" class="open-btn">${matchedTopic ? `Abrir na pág. ${targetPage}` : 'Abrir mapa'} ↗</button>`
+                  : `<span class="soon-badge">Em produção</span>`}
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function renderModal() {
+        if (!activeMap) return;
+        document.getElementById('modalCategory').textContent = `Mapa ${String(activeMap.number).padStart(2, '0')} · ${activeMap.category}`;
+        document.getElementById('modalTitle').textContent = activeMap.title;
+        document.getElementById('openPdfLink').href = activeMap.pdfUrl;
+        document.getElementById('pageIndicator').textContent = `Pág. ${currentPage} / ${activeMap.totalPages}`;
+        document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+        document.getElementById('nextPageBtn').disabled = currentPage >= activeMap.totalPages;
+
+        const topic = activeMap.topics.find((t) => t.page === currentPage) || activeMap.topics[0];
+        document.getElementById('previewBadge').textContent = `Mapa #${String(activeMap.number).padStart(2, '0')}`;
+        document.getElementById('previewPageTag').textContent = `Página ${currentPage}`;
+        document.getElementById('previewTopicTitle').textContent = topic ? topic.title : activeMap.title;
+        document.getElementById('previewTopicDesc').textContent = activeMap.description;
+
+        document.getElementById('topicsList').innerHTML = activeMap.topics.map((t) => `
+          <button onclick="goToPage(${t.page})" class="topic-item ${currentPage === t.page ? 'active' : ''}">
+            <span>${t.title}</span>
+            <span class="num-badge">Pág. ${t.page}</span>
+          </button>`).join('');
+      }
+
+      window.setQuery = (q) => { query = q; document.getElementById('searchInput').value = q; render(); };
+      window.setCategory = (c) => { selectedCategory = c; render(); };
+      window.toggleFavFilter = () => { onlyFavorites = !onlyFavorites; render(); };
+      window.toggleFav = (id) => {
+        favorites = favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id];
+        localStorage.setItem('see-sp-mapas-favoritos', JSON.stringify(favorites));
+        render();
+      };
+      window.openViewer = (id, page) => {
+        activeMap = MAPS.find((m) => m.id === id);
+        currentPage = page;
+        document.getElementById('viewerModal').classList.remove('hidden');
+        document.getElementById('topicsDrawer').classList.add('hidden');
+        renderModal();
+      };
+      window.goToPage = (p) => { currentPage = p; document.getElementById('topicsDrawer').classList.add('hidden'); renderModal(); };
+
+      document.getElementById('searchInput').addEventListener('input', (e) => { query = e.target.value; render(); });
+      document.getElementById('clearBtn').addEventListener('click', () => window.setQuery(''));
+      document.getElementById('resetFilterBtn').addEventListener('click', () => window.setQuery(''));
+      document.getElementById('closeModalBtn').addEventListener('click', () => { activeMap = null; document.getElementById('viewerModal').classList.add('hidden'); });
+      document.getElementById('toggleTopicsBtn').addEventListener('click', () => document.getElementById('topicsDrawer').classList.toggle('hidden'));
+      document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderModal(); } });
+      document.getElementById('nextPageBtn').addEventListener('click', () => { if (activeMap && currentPage < activeMap.totalPages) { currentPage++; renderModal(); } });
+
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Mapas Visuais SEE-SP",
+  "short_name": "Mapas SEE-SP",
+  "description": "70 mapas ilustrados visuais com busca rápida por tópico e página para o concurso SEE-SP.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF3E3",
+  "theme_color": "#0B1F3A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

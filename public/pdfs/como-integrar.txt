@@ -1,0 +1,10 @@
+MAPA VISUAL DA APROVAÇÃO · INTEGRAÇÃO DA BUSCA
+
+Mantenha o índice e as pastas dos módulos juntos ao publicar.
+Para buscar, compare a consulta com o campo busca_normalizada. Normalize também a consulta para minúsculas e retire os acentos.
+Na lista de resultados, mostre os campos titulo e nome_modulo.
+Para abrir o resultado, use o campo url. Ele contém o caminho relativo do PDF com #page=N.
+Se o web app controlar o visualizador, passe arquivo e pagina ao visualizador. O campo pagina conta a partir de 1.
+
+Exemplo: “avaliação formativa” aponta ao Módulo 1, página 8, em modulo-01-os-10-topicos-do-programa/modulo-01-mapas.pdf#page=8.
+O campo texto_busca serve para indexação. Ele reúne os termos da página e do caderno editorial.
